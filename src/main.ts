@@ -24,6 +24,7 @@ function trouver<T extends HTMLElement>(selecteur: string): T {
   return element;
 }
 
+// Sélecteurs HTML
 const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal = trouver<HTMLElement>("#total");
@@ -33,6 +34,23 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
 // État du panier
 let panier: LignePanier[] = [];
+
+// Recherche et filtrage des produits
+function produitsAffiches(): Produit[] {
+  const recherche = champRecherche.value.trim().toLowerCase();
+  const categorie = filtreCategorie.value;
+
+  return catalogue.filter((produit) => {
+    const correspondCategorie =
+      categorie === "toutes" ||
+      produit.categorie === categorie;
+
+    const correspondRecherche =
+      produit.nom.toLowerCase().includes(recherche);
+
+    return correspondCategorie && correspondRecherche;
+  });
+}
 
 // Création d'une carte produit
 function creerCarte(produit: Produit): HTMLElement {
@@ -68,8 +86,16 @@ function creerCarte(produit: Produit): HTMLElement {
 
 // Affichage du catalogue
 function afficherCatalogue(): void {
+  const produits = produitsAffiches();
+
+  if (produits.length === 0) {
+    zoneCatalogue.textContent =
+      "Aucun produit ne correspond à votre recherche.";
+    return;
+  }
+
   zoneCatalogue.replaceChildren(
-    ...catalogue.map(creerCarte)
+    ...produits.map(creerCarte)
   );
 }
 
@@ -106,10 +132,16 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
 }
 
+// Événement de recherche
+champRecherche.addEventListener("input", () => {
+  afficherCatalogue();
+});
+
+// Événement de changement de catégorie
+filtreCategorie.addEventListener("change", () => {
+  afficherCatalogue();
+});
+
 // Affichage initial
 afficherCatalogue();
 afficherPanier();
-
-// Ces deux éléments seront utilisés à l'étape 9.
-console.log(champRecherche);
-console.log(filtreCategorie);
