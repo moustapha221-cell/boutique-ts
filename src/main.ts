@@ -1,4 +1,3 @@
-
 import "./style.css";
 import { formatPrix } from "./outils.ts";
 import type { Produit, LignePanier } from "./types.ts";
@@ -137,7 +136,7 @@ champRecherche.addEventListener("input", () => {
   afficherCatalogue();
 });
 
-// Événement de changement de catégorie
+// Événement de filtrage
 filtreCategorie.addEventListener("change", () => {
   afficherCatalogue();
 });
