@@ -1,1 +1,3 @@
-console.log("La boutique démare");
+import "./style.css";
+
+console.log("La boutique démarre");
