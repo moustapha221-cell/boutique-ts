@@ -31,6 +31,14 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
+const messagePanierVide = trouver<HTMLParagraphElement>(
+  "#message-panier-vide"
+);
+
+const boutonViderPanier = trouver<HTMLButtonElement>(
+  "#vider-panier"
+);
+
 // État du panier
 let panier: LignePanier[] = [];
 
@@ -129,6 +137,12 @@ function afficherPanier(): void {
   zoneTotal.textContent = formatPrix(totalPanier(panier));
 
   compteur.textContent = String(nombreArticles(panier));
+
+  // Afficher le message uniquement si le panier est vide
+  messagePanierVide.hidden = panier.length > 0;
+
+  // Désactiver le bouton si le panier est vide
+  boutonViderPanier.disabled = panier.length === 0;
 }
 
 // Événement de recherche
@@ -139,6 +153,17 @@ champRecherche.addEventListener("input", () => {
 // Événement de filtrage
 filtreCategorie.addEventListener("change", () => {
   afficherCatalogue();
+});
+// Vider complètement le panier
+boutonViderPanier.addEventListener("click", () => {
+  const confirmation = confirm(
+    "Voulez-vous vraiment vider votre panier ?"
+  );
+
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+  }
 });
 
 // Affichage initial
