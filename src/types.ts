@@ -12,6 +12,11 @@ export type Produit = {
   categorie: Categorie;
   stock: number;
 };
+export type Tri =
+  | "aucun"
+  | "prix-croissant"
+  | "prix-decroissant"
+  | "nom";
 
 export type LignePanier = {
   produit: Produit;

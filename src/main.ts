@@ -1,8 +1,14 @@
 import "./style.css";
-import { formatPrix } from "./outils.ts";
-import type { Produit, LignePanier } from "./types.ts";
-import { catalogue } from "./catalogue.ts";
 
+import {
+  formatPrix,
+  trierProduits,
+  estTri
+} from "./outils.ts";
+
+import type { Produit, LignePanier, Tri } from "./types.ts";
+
+import { catalogue } from "./catalogue.ts";
 import {
   ajouterAuPanier,
   retirerDuPanier,
@@ -32,6 +38,7 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const selectTri = trouver<HTMLSelectElement>("#tri");
 
 const messagePanierVide = trouver<HTMLParagraphElement>(
   "#message-panier-vide"
@@ -48,8 +55,9 @@ let panier: LignePanier[] = [];
 function produitsAffiches(): Produit[] {
   const recherche = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
+  const valeurTri = selectTri.value;
 
-  return catalogue.filter((produit) => {
+  const produitsFiltres = catalogue.filter((produit) => {
     const correspondCategorie =
       categorie === "toutes" ||
       produit.categorie === categorie;
@@ -59,6 +67,10 @@ function produitsAffiches(): Produit[] {
 
     return correspondCategorie && correspondRecherche;
   });
+
+  const tri: Tri = estTri(valeurTri) ? valeurTri : "aucun";
+
+  return trierProduits(produitsFiltres, tri);
 }
 
 // Création d'une carte produit
@@ -206,6 +218,10 @@ champRecherche.addEventListener("input", () => {
 
 // Événement de filtrage
 filtreCategorie.addEventListener("change", () => {
+  afficherCatalogue();
+});
+// Événement de tri
+selectTri.addEventListener("change", () => {
   afficherCatalogue();
 });
 // Vider complètement le panier
