@@ -8,7 +8,8 @@ import {
   retirerDuPanier,
   nombreArticles,
   totalPanier,
-  quantiteDans
+  quantiteDans,
+  changerQuantite
 } from "./panier.ts";
 
 // Récupération des éléments HTML
@@ -126,26 +127,60 @@ function afficherCatalogue(): void {
 }
 
 // Création d'une ligne du panier
+
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const element = document.createElement("li");
 
-  element.textContent =
-    `${ligne.quantite} x ${ligne.produit.nom} : ` +
+  const boutonMoins = document.createElement("button");
+  boutonMoins.type = "button";
+  boutonMoins.textContent = "−";
+
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
+    afficherCatalogue();
+    afficherPanier();
+  });
+
+  const quantite = document.createElement("span");
+  quantite.textContent = String(ligne.quantite);
+
+  const boutonPlus = document.createElement("button");
+  boutonPlus.type = "button";
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherCatalogue();
+    afficherPanier();
+  });
+
+  const description = document.createElement("span");
+  description.textContent =
+    ` ${ligne.produit.nom} : ` +
     formatPrix(ligne.produit.prix * ligne.quantite);
 
-  const bouton = document.createElement("button");
-  bouton.type = "button";
-  bouton.textContent = "Retirer";
+  const boutonRetirer = document.createElement("button");
+  boutonRetirer.type = "button";
+  boutonRetirer.textContent = "Retirer";
 
-  bouton.addEventListener("click", () => {
-  panier = retirerDuPanier(panier, ligne.produit.id);
-  afficherCatalogue();
-  afficherPanier();
-});
-  element.append(bouton);
+  boutonRetirer.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherCatalogue();
+    afficherPanier();
+  });
+
+  element.append(
+    boutonMoins,
+    quantite,
+    boutonPlus,
+    description,
+    boutonRetirer
+  );
 
   return element;
 }
+
 
 // Affichage du panier
 function afficherPanier(): void {
