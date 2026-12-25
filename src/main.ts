@@ -7,7 +7,8 @@ import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
-  totalPanier
+  totalPanier,
+  quantiteDans
 } from "./panier.ts";
 
 // Récupération des éléments HTML
@@ -71,25 +72,43 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
+  const stock = document.createElement("p");
+  const quantite = quantiteDans(panier, produit.id);
+  const reste = produit.stock - quantite;
+
   const bouton = document.createElement("button");
   bouton.type = "button";
 
   if (produit.stock === 0) {
+    stock.textContent = "Rupture de stock";
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else if (reste === 0) {
+    stock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
   } else {
+    if (reste <= 3) {
+      stock.textContent = `Plus que ${reste} disponible(s)`;
+    } else {
+      stock.textContent = `En stock : ${reste}`;
+    }
+
     bouton.textContent = "Ajouter au panier";
 
-    bouton.addEventListener("click", () => {
-      panier = ajouterAuPanier(panier, produit);
-      afficherPanier();
-    });
-  }
+bouton.addEventListener("click", () => {
+  panier = ajouterAuPanier(panier, produit);
+  afficherCatalogue();
+  afficherPanier();
+});
 
-  carte.append(titre, prix, bouton);
+}
+
+  carte.append(titre, prix, stock, bouton);
 
   return carte;
 }
+
 
 // Affichage du catalogue
 function afficherCatalogue(): void {
@@ -119,10 +138,10 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   bouton.textContent = "Retirer";
 
   bouton.addEventListener("click", () => {
-    panier = retirerDuPanier(panier, ligne.produit.id);
-    afficherPanier();
-  });
-
+  panier = retirerDuPanier(panier, ligne.produit.id);
+  afficherCatalogue();
+  afficherPanier();
+});
   element.append(bouton);
 
   return element;
@@ -162,6 +181,7 @@ boutonViderPanier.addEventListener("click", () => {
 
   if (confirmation) {
     panier = [];
+     afficherCatalogue();
     afficherPanier();
   }
 });
