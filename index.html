@@ -50,9 +50,41 @@
   </button>
 
   <ul id="lignes-panier"></ul>
-          <p class="total">
-            Total : <strong id="total">0 F CFA</strong>
-          </p>
+         <form id="form-promo">
+  <label for="code-promo">Code promo</label>
+
+  <input
+    type="text"
+    id="code-promo"
+    placeholder="Entrez votre code promo"
+  />
+
+  <button type="submit">Appliquer</button>
+
+  <p id="message-promo"></p>
+</form>
+
+<div class="resume">
+  <p>
+    Sous-total :
+    <strong id="sous-total">0 F CFA</strong>
+  </p>
+
+  <p>
+    Remise :
+    <strong id="remise">0 F CFA</strong>
+  </p>
+
+  <p>
+    Livraison :
+    <strong id="livraison">0 F CFA</strong>
+  </p>
+
+  <p class="total">
+    Total :
+    <strong id="total">0 F CFA</strong>
+  </p>
+</div>
         </aside>
       </main>
     </div>

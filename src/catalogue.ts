@@ -26,7 +26,7 @@ export const catalogue: Produit[] = [
   {
     id: 4,
     nom: "Chemise en wax",
-    prix: 18000,
+    prix: 15000,
     categorie: "vetements",
     stock: 6,
   },

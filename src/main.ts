@@ -13,9 +13,10 @@ import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
-  totalPanier,
   quantiteDans,
-  changerQuantite
+  changerQuantite,
+  resumeCommande,
+  codeValide
 } from "./panier.ts";
 
 // Récupération des éléments HTML
@@ -43,11 +44,17 @@ const selectTri = trouver<HTMLSelectElement>("#tri");
 const messagePanierVide = trouver<HTMLParagraphElement>(
   "#message-panier-vide"
 );
-
 const boutonViderPanier = trouver<HTMLButtonElement>(
   "#vider-panier"
 );
 
+const formulairePromo = trouver<HTMLFormElement>("#form-promo");
+const champCodePromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
 // État du panier
 let panier: LignePanier[] = [];
 
@@ -200,7 +207,21 @@ function afficherPanier(): void {
     ...panier.map(creerLignePanier)
   );
 
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
+ const resume = resumeCommande(
+  panier,
+  champCodePromo.value
+);
+
+zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+
+zoneRemise.textContent = formatPrix(resume.remise);
+
+zoneLivraison.textContent =
+  resume.livraison === 0 && panier.length > 0
+    ? "Offerte"
+    : formatPrix(resume.livraison);
+
+zoneTotal.textContent = formatPrix(resume.total);
 
   compteur.textContent = String(nombreArticles(panier));
 
@@ -209,7 +230,23 @@ function afficherPanier(): void {
 
   // Désactiver le bouton si le panier est vide
   boutonViderPanier.disabled = panier.length === 0;
-}
+  }
+  // Événement du code promo
+formulairePromo.addEventListener("submit", (evenement) => {
+  evenement.preventDefault();
+
+  const code = champCodePromo.value;
+
+  if (codeValide(code)) {
+    messagePromo.textContent =
+      "Code TERANGA10 appliqué : 10 % de remise.";
+  } else {
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
+});
+
 
 // Événement de recherche
 champRecherche.addEventListener("input", () => {
