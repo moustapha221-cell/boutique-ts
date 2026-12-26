@@ -3,7 +3,9 @@ import "./style.css";
 import {
   formatPrix,
   trierProduits,
-  estTri
+  estTri,
+  panierVersTexte,
+  texteVersPanier
 } from "./outils.ts";
 
 import type { Produit, LignePanier, Tri } from "./types.ts";
@@ -56,7 +58,10 @@ const zoneSousTotal = trouver<HTMLElement>("#sous-total");
 const zoneRemise = trouver<HTMLElement>("#remise");
 const zoneLivraison = trouver<HTMLElement>("#livraison");
 // État du panier
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem("boutique-panier"),
+  catalogue
+);
 
 // Recherche et filtrage des produits
 function produitsAffiches(): Produit[] {
@@ -203,6 +208,10 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 // Affichage du panier
 function afficherPanier(): void {
+    localStorage.setItem(
+  "boutique-panier",
+  panierVersTexte(panier)
+);
   listePanier.replaceChildren(
     ...panier.map(creerLignePanier)
   );
